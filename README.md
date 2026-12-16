@@ -24,6 +24,13 @@ cd RangeLibrary
 run.bat
 ```
 
+Тесты:
+
+```bat
+cd RangeLibrary
+run-tests.bat
+```
+
 ## ScotlandYard — Преступник и детективы
 
 Настольная игра (Scotland Yard) на Swing: Мистер Икс скрывается, детективы ловят.
@@ -42,10 +49,25 @@ cd ScotlandYard
 run.bat
 ```
 
+Тесты:
+
+```bat
+cd ScotlandYard
+run-tests.bat
+```
+
 ## Требования
 
 * JDK 17 или новее;
 * сторонних библиотек нет — только стандартная Java (Swing и Java2D).
+
+## Тесты
+
+В каждом проекте есть консольные проверки без внешних библиотек: после запуска
+печатается список `ok`/`FAIL` и итог. При ошибке код выхода 1.
+
+* `RangeLibrary/test/RangeLibraryTest.java` — 42 проверки (`Range`, `RangeSet`, `RangeMap`);
+* `ScotlandYard/test/scotlandyard/ScotlandYardTest.java` — 33 проверки правил игры.
 
 ## Структура
 
@@ -53,11 +75,15 @@ run.bat
 java-labs/
 ├── RangeLibrary/
 │   ├── src/           исходники
+│   ├── test/          тесты
 │   ├── README.md
-│   └── run.bat
+│   ├── run.bat
+│   └── run-tests.bat
 └── ScotlandYard/
     ├── src/scotlandyard/
+    ├── test/scotlandyard/
     ├── docs/          скриншот
     ├── README.md
-    └── run.bat
+    ├── run.bat
+    └── run-tests.bat
 ```
