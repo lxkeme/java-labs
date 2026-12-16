@@ -1,0 +1,14 @@
+# результат компиляции
+out/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# логи и служебные файлы
+*.log
+.DS_Store
+Thumbs.db
