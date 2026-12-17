@@ -67,7 +67,15 @@ run-tests.bat
 печатается список `ok`/`FAIL` и итог. При ошибке код выхода 1.
 
 * `RangeLibrary/test/RangeLibraryTest.java` — 42 проверки (`Range`, `RangeSet`, `RangeMap`);
-* `ScotlandYard/test/scotlandyard/ScotlandYardTest.java` — 33 проверки правил игры.
+* `ScotlandYard/test/scotlandyard/ScotlandYardTest.java` — 35 проверок правил игры.
+
+## Расширяемость
+
+* В `RangeLibrary` можно добавить новую реализацию `RangeSet` или `RangeMap` —
+  остальной код работает с ними через интерфейсы.
+* В `ScotlandYard` стратегия Мистера Икс вынесена в интерфейс `MrXStrategy`
+  и передаётся в движок снаружи; карта передаётся в окно как объект `Board`.
+  Подробнее — в README проектов.
 
 ## Структура
 

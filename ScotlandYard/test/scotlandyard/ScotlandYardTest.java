@@ -5,6 +5,8 @@ import scotlandyard.model.BoardFactory;
 import scotlandyard.model.Detective;
 import scotlandyard.model.GameEngine;
 import scotlandyard.model.JournalEntry;
+import scotlandyard.model.MrXMove;
+import scotlandyard.model.MrXStrategy;
 import scotlandyard.model.Station;
 import scotlandyard.model.Transport;
 
@@ -29,6 +31,7 @@ public class ScotlandYardTest {
         testBoard();
         testInitialState();
         testMrXTurnIsLogged();
+        testCustomStrategyCanBeInjected();
         testDetectiveMovePaysTicket();
         testOccupiedStationIsNotATarget();
         testCaptureEndsGame();
@@ -110,6 +113,29 @@ public class ScotlandYardTest {
     }
 
     // ── ходы детективов ──────────────────────────────────────────────────────
+
+    private static void testCustomStrategyCanBeInjected() {
+        System.out.println("Расширение: своя стратегия Мистера Икс");
+
+        Board board = BoardFactory.create();
+        // стратегия-лямбда: всегда берёт первый допустимый ход
+        MrXStrategy strategy = engine -> engine.legalMrXMoves().get(0);
+
+        GameEngine engine = GameEngine.newGame(board, 3, new Random(1), strategy);
+        List<MrXMove> legal = engine.legalMrXMoves();
+        check("есть доступные ходы", !legal.isEmpty());
+        if (legal.isEmpty()) {
+            return;
+        }
+
+        MrXMove expected = legal.get(0);
+        engine.performMrXTurn();
+
+        JournalEntry first = engine.mrX().journal().get(0);
+        check("движок использовал переданную стратегию",
+                first.transport() == expected.transport()
+                        && first.station() == expected.destination());
+    }
 
     private static void testDetectiveMovePaysTicket() {
         System.out.println("Ход детектива");

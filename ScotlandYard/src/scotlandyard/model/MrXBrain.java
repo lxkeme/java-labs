@@ -10,7 +10,7 @@ import java.util.Random;
  * Отдельный класс, а не метод в движке: стратегию можно заменить,
  * не трогая правила игры (принцип открытости-закрытости).
  */
-public class MrXBrain {
+public class MrXBrain implements MrXStrategy {
 
     private final Random random;
 
@@ -18,6 +18,7 @@ public class MrXBrain {
         this.random = random;
     }
 
+    @Override
     public MrXMove choose(GameEngine engine) {
         List<MrXMove> moves = engine.legalMrXMoves();
         if (moves.isEmpty()) {

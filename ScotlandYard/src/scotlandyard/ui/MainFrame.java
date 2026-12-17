@@ -1,5 +1,6 @@
 package scotlandyard.ui;
 
+import scotlandyard.model.Board;
 import scotlandyard.model.BoardFactory;
 import scotlandyard.model.GameEngine;
 
@@ -25,16 +26,26 @@ public class MainFrame extends JFrame {
 
     private final Random random = new Random();
     private final Timer mrXTimer;
+    private final Board board;
 
     private GameEngine engine;
     private BoardView boardView;
     private SidePanel sidePanel;
 
     public MainFrame() {
+        this(BoardFactory.create());
+    }
+
+    /**
+     * Окно с заданным полем: чтобы сыграть на другой карте, достаточно
+     * передать сюда свой Board - код окна менять не нужно.
+     */
+    public MainFrame(Board board) {
         super("Scotland Yard - Преступник и детективы");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1300, 720);
         setLocationRelativeTo(null);
+        this.board = board;
 
         mrXTimer = new Timer(MRX_DELAY_MS, event -> runMrXTurn());
         mrXTimer.setRepeats(false);
@@ -44,7 +55,7 @@ public class MainFrame extends JFrame {
     }
 
     private void startNewGame() {
-        engine = GameEngine.newGame(BoardFactory.create(), DETECTIVES, random);
+        engine = GameEngine.newGame(board, DETECTIVES, random);
 
         boardView = new BoardView(engine);
         sidePanel = new SidePanel(engine, boardView);

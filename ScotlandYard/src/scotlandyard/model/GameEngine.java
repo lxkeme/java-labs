@@ -36,7 +36,7 @@ public class GameEngine {
     private final MrX mrX;
     private final List<Detective> detectives;
     private final Random random;
-    private final MrXBrain brain;
+    private final MrXStrategy strategy;
 
     private int round = 1;
     private int detectiveIndex;
@@ -45,11 +45,20 @@ public class GameEngine {
     private String resultText = "Мистер Икс делает ход";
 
     public GameEngine(Board board, MrX mrX, List<Detective> detectives, Random random) {
+        this(board, mrX, detectives, random, new MrXBrain(random));
+    }
+
+    /**
+     * Конструктор с явной стратегией Мистера Икс.
+     * Позволяет подставить любую реализацию MrXStrategy, не меняя движок.
+     */
+    public GameEngine(Board board, MrX mrX, List<Detective> detectives, Random random,
+                      MrXStrategy strategy) {
         this.board = board;
         this.mrX = mrX;
         this.detectives = List.copyOf(detectives);
         this.random = random;
-        this.brain = new MrXBrain(random);
+        this.strategy = strategy;
     }
 
     /**
@@ -58,6 +67,14 @@ public class GameEngine {
      * @param detectiveCount сколько детективов играет (1..4)
      */
     public static GameEngine newGame(Board board, int detectiveCount, Random random) {
+        return newGame(board, detectiveCount, random, new MrXBrain(random));
+    }
+
+    /**
+     * Новая партия с явной стратегией Мистера Икс.
+     */
+    public static GameEngine newGame(Board board, int detectiveCount, Random random,
+                                     MrXStrategy strategy) {
         List<Station> starts = new ArrayList<>(board.startStations());
         Collections.shuffle(starts, random);
 
@@ -80,7 +97,7 @@ public class GameEngine {
             detective.setStation(starts.get(i));
             detectives.add(detective);
         }
-        return new GameEngine(board, mrX, detectives, random);
+        return new GameEngine(board, mrX, detectives, random, strategy);
     }
 
     // ── состояние ───────────────────────────────────────────────────────────
@@ -219,7 +236,7 @@ public class GameEngine {
         List<MrXMove> moves = new ArrayList<>();
         Station from = mrX.getStation();
 
-        for (Transport transport : new Transport[]{Transport.TAXI, Transport.BUS, Transport.UNDERGROUND}) {
+        for (Transport transport : Transport.values()) {
             if (mrX.tickets(transport) > 0) {
                 for (Station station : board.neighbours(from, transport)) {
                     moves.add(new MrXMove(transport, station, false));
@@ -245,7 +262,7 @@ public class GameEngine {
 
         boolean reveal = REVEAL_ROUNDS.contains(round);
 
-        MrXMove move = brain.choose(this);
+        MrXMove move = strategy.choose(this);
         if (move == null) {
             finish(Result.DETECTIVES_WIN, "Мистеру Икс некуда идти");
             return;
@@ -258,7 +275,7 @@ public class GameEngine {
 
         // двойной ход: две остановки подряд, карта сгорает
         if (mrX.doubleCards() > 0 && random.nextDouble() < DOUBLE_MOVE_CHANCE) {
-            MrXMove second = brain.choose(this);
+            MrXMove second = strategy.choose(this);
             if (second != null && mrX.useDoubleCard()) {
                 applyMrXMove(second, false);
                 if (checkDetectivesOnMrX()) {
